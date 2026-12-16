@@ -61,6 +61,7 @@ function application({ now = "2026-10-26T17:00:00Z", changeMenu = () => {}, inse
     "./data": { store }, "./errors": errors, "./hours": hours, "./menu-rules": rules, "./money": money,
   }, { Date: Clock });
   const endpoint = loadModule(new URL("../app/api/orders/route.ts", import.meta.url), {
+    "@/lib/ordering": { orderingPaused: () => false, PAUSED_TITLE: "", PAUSED_DETAIL: "" },
     "next/server": next, "@/lib/data": { store }, "@/lib/errors": errors,
     "@/lib/account-orders": { linkOrderToSignedInCustomer: async () => {} },
     "@/lib/orders": service, "@/lib/validation": validation,

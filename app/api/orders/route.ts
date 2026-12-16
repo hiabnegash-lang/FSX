@@ -3,6 +3,7 @@ import { linkOrderToSignedInCustomer } from "@/lib/account-orders";
 import { store } from "@/lib/data";
 import { ApiError, errorResponse } from "@/lib/errors";
 import { createPendingOrder } from "@/lib/orders";
+import { orderingPaused, PAUSED_DETAIL, PAUSED_TITLE } from "@/lib/ordering";
 import { getStripe, siteTag, stripeConfigured } from "@/lib/stripe";
 import { createOrderSchema, parseBody } from "@/lib/validation";
 import type { OrderLine } from "@/lib/types";
@@ -35,6 +36,9 @@ function errorMetadata(error: unknown) {
 
 export async function POST(request: Request) {
   try {
+    // First, before anything is read or saved: while paused no order and no Stripe session may be created.
+    if (orderingPaused()) throw new ApiError(503, "ordering_paused", `${PAUSED_TITLE} ${PAUSED_DETAIL}`);
+
     const body = await parseBody(request, createOrderSchema);
 
     if (!stripeConfigured()) {
