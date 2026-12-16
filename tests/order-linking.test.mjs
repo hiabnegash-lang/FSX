@@ -33,6 +33,7 @@ function checkout({ user = { id: "user-a" }, linkFails = false, stub = false, ac
     "./customer-accounts": { customerAccountsEnabled: () => accountsOn },
   }, { console: { error: (...args) => logs.push(args) } });
   const { POST } = loadModule(new URL("../app/api/orders/route.ts", import.meta.url), {
+    "@/lib/ordering": { orderingPaused: () => false, PAUSED_TITLE: "", PAUSED_DETAIL: "" },
     "next/server": next, "@/lib/errors": errors, "@/lib/account-orders": account, "@/lib/data": { store },
     "@/lib/orders": { async createPendingOrder() {
       calls.push("create-order");

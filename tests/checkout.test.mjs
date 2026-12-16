@@ -116,6 +116,7 @@ test("checkout immediately renders unavailable hours before pickup selection", (
       new URL("../lib/customer-accounts.ts", import.meta.url),
       {},
     ),
+    "@/lib/ordering": { PAUSED_TITLE: "Online ordering is paused for now.", PAUSED_DETAIL: "Visit us." },
     "@/lib/menu-display": loadModule(
       new URL("../lib/menu-display.ts", import.meta.url),
       {},
