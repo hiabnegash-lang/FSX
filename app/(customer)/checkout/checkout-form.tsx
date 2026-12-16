@@ -17,6 +17,7 @@ import {
 } from "@/lib/checkout";
 import { prefillEmail } from "@/lib/customer-accounts";
 import { businessHoursLabel } from "@/lib/menu-display";
+import { PAUSED_DETAIL, PAUSED_TITLE } from "@/lib/ordering";
 import { CUSTOMER_LIMITS } from "@/lib/validation";
 import { formatCents, taxCents } from "@/lib/money";
 import { btnPrimary, btnQuiet, orderPanel } from "@/lib/ui";
@@ -59,6 +60,15 @@ export function CheckoutForm() {
   }, [accountEmail]);
 
   const { settings, businessHours } = cart;
+  if (cart.orderingPaused)
+    return (
+      <p role="status" className={`${orderPanel} mt-6 p-6 text-lg`}>
+        <strong>{PAUSED_TITLE}</strong> {PAUSED_DETAIL}{" "}
+        <Link href="/menu" className={`${btnQuiet} text-brand-blue`}>
+          Browse the menu
+        </Link>
+      </p>
+    );
   if (!cart.ready || !now)
     return (
       <p

@@ -278,7 +278,14 @@ export default function Page() {
                 >
                   Clear cart
                 </button>
-                {cart.lines.some((line) =>
+                {cart.orderingPaused ? (
+                  <p
+                    role="status"
+                    className="mt-4 rounded-xl border-2 border-ink bg-mustard p-3 text-center font-bold"
+                  >
+                    Online ordering is paused for now, so checkout is off.
+                  </p>
+                ) : cart.lines.some((line) =>
                   validateSelection(line, cart.menu),
                 ) || cart.subtotalCents === null ? (
                   <button

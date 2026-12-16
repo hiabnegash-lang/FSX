@@ -32,6 +32,8 @@ interface CartContextValue extends CartState {
   businessHours: BusinessHour[] | null;
   /** False when the restaurant is closed right now (ordering is off); null when unknown, e.g. hours failed to load. */
   ordersOpen: boolean | null;
+  /** True while online ordering is switched off; ordersOpen is then false whatever the hours say. */
+  orderingPaused: boolean;
   subtotalCents: number | null;
   add: (selection: CartSelection) => void;
   edit: (id: string, selection: CartSelection) => void;
@@ -50,16 +52,20 @@ const CartContext = createContext<CartContextValue | null>(null);
 
 const CLOSED_MESSAGE =
   "We're closed right now, so ordering is off. You can still lower quantities or remove items.";
+const PAUSED_MESSAGE =
+  "Online ordering is paused for now. You can still lower quantities or remove items.";
 
 export function CartProvider({
   menu,
   settings,
   businessHours: loadedHours,
+  orderingPaused,
   children,
 }: {
   menu: MenuCategory[];
   settings: Settings | null;
   businessHours: BusinessHour[] | null;
+  orderingPaused: boolean;
   children: React.ReactNode;
 }) {
   const [state, dispatch] = useReducer(cartReducer, {
@@ -74,13 +80,17 @@ export function CartProvider({
   // An empty list means the hours are unknown, not "closed every day": treat it like hours that failed to load.
   const businessHours =
     loadedHours && loadedHours.length > 0 ? loadedHours : null;
-  const ordersOpen = useOpenNow(businessHours);
+  const openNow = useOpenNow(businessHours);
+  const ordersOpen = orderingPaused ? false : openNow;
   const closed = ordersOpen === false;
   // Counts refused changes so the header can show a toast for them (the cart lines did not change).
   const [noticeSeq, setNoticeSeq] = useState(0);
   const refuse = () => {
     setNoticeSeq((seq) => seq + 1);
-    dispatch({ type: "notice", message: CLOSED_MESSAGE });
+    dispatch({
+      type: "notice",
+      message: orderingPaused ? PAUSED_MESSAGE : CLOSED_MESSAGE,
+    });
   };
   useEffect(() => {
     // Restore once. Later server menu refreshes must not replace in-memory edits.
@@ -127,6 +137,7 @@ export function CartProvider({
         settings,
         businessHours,
         ordersOpen,
+        orderingPaused,
         subtotalCents,
         // While closed, nothing can be added or increased (decreases and removal stay allowed). The buttons
         // are disabled too, but this is the rule, so no other screen can get around it.
@@ -202,6 +213,7 @@ export function CartProvider({
       <SiteHeader
         businessHours={businessHours}
         ordersOpen={ordersOpen}
+        orderingPaused={orderingPaused}
         ready={state.ready}
         count={count}
         subtotalLabel={subtotalLabel}

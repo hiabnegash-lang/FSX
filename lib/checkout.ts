@@ -172,6 +172,8 @@ export function checkoutFailure(body: unknown): string {
       return "That pickup time is now too early. Choose a later time and submit again.";
     case "pickup_outside_hours":
       return "Choose a pickup time within business hours.";
+    case "ordering_paused":
+      return "Online ordering is paused for now. You have not been charged. Please visit the restaurant to order.";
     case "store_closed":
       return "Online ordering is currently closed. Your cart has been saved.";
     case "item_unavailable":

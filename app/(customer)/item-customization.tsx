@@ -30,7 +30,7 @@ export function ItemCustomization({ item, initial, onSave, onCancel, onAdded, in
   inSheet?: boolean;
   focusOnMount?: boolean;
 }) {
-  const { menu, ready, lines, ordersOpen } = useCart();
+  const { menu, ready, lines, ordersOpen, orderingPaused } = useCart();
   const id = useId();
   const [sizeId, setSizeId] = useState(initial?.sizeId ?? item.sizes[0]?.id ?? "");
   const [spicy, setSpicy] = useState(initial?.spicy ?? false);
@@ -136,8 +136,8 @@ export function ItemCustomization({ item, initial, onSave, onCancel, onAdded, in
           <span aria-hidden="true">+</span> Add a note for the kitchen
         </button>}
       </fieldset>
-      {closed && <p className="mt-3 text-sm font-bold text-ink">We&apos;re closed right now, so ordering is off.</p>}
-      {ordersClosed && initial && <p className="mt-3 text-sm font-bold text-ink">We&apos;re closed right now, so you can lower the quantity but not raise it.</p>}
+      {closed && <p className="mt-3 text-sm font-bold text-ink">{orderingPaused ? "Online ordering is paused for now." : "We're closed right now, so ordering is off."}</p>}
+      {ordersClosed && initial && <p className="mt-3 text-sm font-bold text-ink">{orderingPaused ? "Online ordering is paused" : "We're closed right now"}, so you can lower the quantity but not raise it.</p>}
       <p role="alert" className="mt-3 text-sm font-semibold text-brand-red-dark">{error}</p>
       <div className={`mt-4 flex flex-wrap items-center gap-3 ${inSheet ? "sticky bottom-0 -mx-5 border-t-2 border-ink bg-cream px-5 py-4" : "py-2"}`}>
         <div role="group" aria-label="Quantity" className="flex items-center rounded-full border-2 border-ink bg-paper">

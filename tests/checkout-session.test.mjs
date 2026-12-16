@@ -30,6 +30,7 @@ function route({ createFails = false, attachFails = false, cleanupFails = false,
     },
   };
   const { POST } = loadModule(new URL("../app/api/orders/route.ts", import.meta.url), {
+    "@/lib/ordering": { orderingPaused: () => false, PAUSED_TITLE: "", PAUSED_DETAIL: "" },
     "next/server": next,
     "@/lib/account-orders": { linkOrderToSignedInCustomer: async () => {} },
     "@/lib/data": { store: {
